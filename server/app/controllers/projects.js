@@ -1,106 +1,103 @@
-let ProjectsModel = require('../models/projects');
+let projectsModel = require('../models/projects');
 
+// CREATE
 module.exports.processAdd = async function (req, res, next) {
     try {
-        let newProject = new ProjectsModel(req.body);
+        let result = await projectsModel.create(req.body);
 
-        let result = await ProjectsModel.create(newProject);
-        console.log(result);
-
-        res.status(200)
-        res.json({
+        res.status(200).json({
             success: true,
-            message: "Project added successfully.",
+            message: "project added successfully.",
             data: result
         });
     } catch (error) {
         console.log(error);
         next(error);
     }
+};
 
-}
-
+// READ ALL
 module.exports.list = async function (req, res, next) {
     try {
-        let list = await ProjectsModel.find({});
+        let list = await projectsModel.find({});
 
         res.json({
             success: true,
-            message: "Projects list retrieved successfully.",
+            message: "projects list retrieved successfully.",
             data: list
         });
     } catch (error) {
         console.log(error);
         next(error);
     }
-}
+};
 
+// READ ONE
 module.exports.getById = async function (req, res, next) {
     try {
         let id = req.params.id;
 
-        let project = await ProjectsModel.findOne({ _id: id });
+        let project = await projectsModel.findById(id);
+
         if (!project)
-            throw new Error('Project not found. Are you sure it exists?');
+            throw new Error('project not found.');
 
         res.json({
             success: true,
-            message: "Project retrieved successfully.",
+            message: "project retrieved successfully.",
             data: project
         });
     } catch (error) {
         console.log(error);
         next(error);
     }
-}
+};
 
+//  UPDATE 
 module.exports.processEdit = async function (req, res, next) {
     try {
         let id = req.params.id;
-        let updatedProject = new ProjectsModel(req.body);
-        updatedProject._id = id;
 
-        let result = await ProjectsModel.updateOne({ _id: id }, updatedProject);
-        console.log(result);
+        let result = await projectsModel.findByIdAndUpdate(
+            id,
+            req.body,                //  directly update with body
+            { new: true }           //  return updated doc
+        );
 
-        if (result.modifiedCount > 0) {
-            res.status(200)
-            res.json({
+        if (result) {
+            res.status(200).json({
                 success: true,
-                message: "Project updated successfully."
+                message: "project updated successfully.",
+                data: result
             });
+        } else {
+            throw new Error('project not found.');
         }
-        else {
-            // Express will catch this on its own.
-            throw new Error('Project not updated. It does not exist or there is nothing to change.')
-        }
+
     } catch (error) {
         console.log(error);
         next(error);
     }
-}
+};
 
-
+// DELETE
 module.exports.performDelete = async function (req, res, next) {
     try {
         let id = req.params.id;
 
-        let result = await ProjectsModel.deleteOne({ _id: id });
-        console.log(result);
+        let result = await projectsModel.findByIdAndDelete(id);
 
-        if (result.deletedCount > 0) {
-            res.status(200)
-            res.json({
+        if (result) {
+            res.status(200).json({
                 success: true,
-                message: "Project deleted successfully."
+                message: "project deleted successfully."
             });
+        } else {
+            throw new Error('project not found.');
         }
-        else {
-            // Express will catch this on its own.
-            throw new Error('Project not deleted. Are you sure the id is correct?')
-        }
+
     } catch (error) {
         console.log(error);
         next(error);
     }
-}
+};
